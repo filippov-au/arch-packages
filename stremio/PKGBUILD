@@ -3,7 +3,7 @@
 # This recipe builds the current Linux shell, not the legacy Qt5 shell.
 
 pkgname=stremio-linux-shell
-pkgver=1.3.0
+pkgver=1.3.1
 pkgrel=1
 pkgdesc='Stremio streaming application (native GTK4 Linux shell)'
 arch=('x86_64')
@@ -23,7 +23,7 @@ source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz
         '0001-use-gtk-idle-inhibition.patch'
         '0002-avoid-render-thread-stalls.patch'
         '0003-prefer-direct-hardware-decoding.patch')
-sha256sums=('73a9b5b55127da7bc596d4882facde9ff9c3345a25ff67eb31370ab036af85c5'
+sha256sums=('59892d2a1446aa4ab5708be2801b6f938e9880a96e60f5239223b637a8ecf1ab'
             '6f2f3b8b0b8aedc0a88caf47169e291b2ac8ff9b6ddc49335e3323cc37637c76'
             '16973da8cd220250b4854083e39e0523cfffe80e4a53f0722d022ef4f89530f5'
             '3d239f7ac0c93750242665d19534a4ce3a642fc159071f4cb06b47f0e4485341'
