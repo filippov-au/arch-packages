@@ -32,17 +32,20 @@ the version from the shell's Cargo.toml and the SHA-256 of the versioned
 download from dl.strem.io. Both compilation and tests use the offline-build
 feature to disable the upstream build script's download. If the upstream
 server version changes, review the new URL and checksum before updating
-_serverver. Cargo fetch uses the upstream lockfile and compilation uses
---frozen. The archive and local launcher have SHA-256 pins. GitHub publishes no independent checksum for its generated
+`_serverver`. Cargo fetch uses the upstream lockfile and compilation uses
+`--frozen`. The archive and local launcher have SHA-256 pins. GitHub publishes
+no independent checksum for its generated
 source archives, so updates hash the official versioned HTTPS download rather
 than claiming independent vendor checksum verification. Binary-package checksum
 verification remains required for the other packages.
 
 Native integration installs the application, server, desktop entry, D-Bus
 service, icon, GSettings schema, metadata, translations, and upstream license.
-The launcher sets the server path and numeric locale required by mpv and retains
-upstream's NVIDIA OpenGL renderer workaround. Translation and D-Bus paths are
-adapted from Flatpak to /usr; Arch's standard hooks compile the GSettings schema.
+The launcher sets the server path and numeric locale required by mpv. Like the
+1.3.1 upstream launcher it defaults to OpenGL on all GPUs, while respecting
+an explicit `GSK_RENDERER` setting. The build sets `STREMIO_LOCALEDIR` to
+`/usr/share/locale` and adjusts the D-Bus service path for native installs.
+Arch's standard hooks compile the GSettings schema.
 GTK4, libadwaita, WebKitGTK, mpv, Node.js, and libepoxy come from Arch repositories.
 The package does not embed a Flatpak runtime or change desktop/system settings.
 
