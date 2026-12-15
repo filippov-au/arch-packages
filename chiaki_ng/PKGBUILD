@@ -6,18 +6,18 @@
 
 pkgname=chiaki-ng
 pkgver=1.10.1
-pkgrel=1
+pkgrel=2
 _commit=f30da0aaeb96fc0026cc03683153f682352e7d7c
 pkgdesc='PlayStation Remote Play client'
 arch=('x86_64')
 url='https://github.com/chiaki-ng/chiaki-ng'
 license=('LicenseRef-AGPL-3.0-only-OpenSSL')
 depends=('glibc' 'gcc-libs' 'curl' 'ffmpeg' 'fftw' 'hidapi' 'json-c' 'libevent' 'libplacebo'
+         'libplacebo.so' 'libavcodec.so' 'libavutil.so' 'libcrypto.so'
          'miniupnpc' 'openssl' 'opus' 'qt6-base' 'qt6-declarative' 'qt6-svg'
          'qt6-webengine' 'sdl2' 'speexdsp' 'hicolor-icon-theme')
 makedepends=('git' 'cmake' 'python-protobuf' 'python-setuptools' 'vulkan-headers')
-optdepends=('qt6-wayland: native Wayland instead of XWayland'
-            'intel-media-driver: VA-API decoding on Intel GPUs (Broadwell and newer)'
+optdepends=('intel-media-driver: VA-API decoding on Intel GPUs (Broadwell and newer)'
             'libva-intel-driver: VA-API decoding on Intel GPUs (Haswell and older)'
             'libva-mesa-driver: VA-API decoding on AMD GPUs')
 provides=('chiaki')
@@ -72,6 +72,9 @@ check() {
 
 package() {
   DESTDIR="${pkgdir}" cmake --install build
+  # AppStream disallows plain URLs in release descriptions.
+  sed -i 's|the options at https://libplacebo.org/options/|the options in the libplacebo documentation|' \
+    "${pkgdir}/usr/share/metainfo/io.github.streetpea.Chiaki4deck.appdata.xml"
   # The Steam shortcut library is private to chiaki; keep its generic headers out of /usr/include.
   rm -r "${pkgdir}/usr/include"
   install -Dm644 "${pkgname}"/LICENSES/* -t "${pkgdir}/usr/share/licenses/${pkgname}/"
