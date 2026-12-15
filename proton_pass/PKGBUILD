@@ -10,7 +10,7 @@ url="https://proton.me/pass"
 license=('MIT') # Bundled Electron
 license+=('GPL-3.0-or-later') # The Proton Pass code itself (https://github.com/ProtonMail/WebClients#license)
 groups=("ProtonPass")
-depends=('alsa-lib' 'at-spi2-core' 'cairo' 'dbus' 'expat' 'glib2' 'glibc' 'gtk3' 'libcups'
+depends=('alsa-lib' 'at-spi2-core' 'cairo' 'dbus' 'expat' 'glib2' 'glibc' 'gtk3' 'hicolor-icon-theme' 'libcups'
 		 'libgcc' 'libudev.so' 'libx11' 'libxcb' 'libxcomposite' 'libxdamage' 'libxext'
 		 'libxfixes' 'libxrandr' 'libxkbcommon' 'mesa' 'nspr' 'nss' 'pango') # Bundled Electron dependencies
 provides=('proton-pass' 'protonpass')
@@ -26,6 +26,12 @@ package() {
 	rmdir "$pkgdir"/usr/lib
 
 	ln -sf "/opt/proton-pass/Proton Pass" "$pkgdir"/usr/bin/proton-pass
+
+	# The Debian pixmap is SVG content named .png. Use the bundled 512px PNG.
+	install -Dm644 "$pkgdir"/opt/proton-pass/resources/assets/icon.png \
+		"$pkgdir"/usr/share/icons/hicolor/512x512/apps/proton-pass.png
+	rm "$pkgdir"/usr/share/pixmaps/proton-pass.png
+	rmdir --ignore-fail-on-non-empty "$pkgdir"/usr/share/pixmaps
 
 	# Remove world-writable bit from some files
 	chmod -R o-w "$pkgdir"/opt/proton-pass/resources/assets
