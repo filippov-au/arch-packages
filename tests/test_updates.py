@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+import os
 import pathlib
 import shutil
 import subprocess
@@ -67,6 +68,21 @@ class VendorTests(unittest.TestCase):
                         self.assertEqual(new_values, [HASHES[vendor.ALGORITHMS[checksum]], *old_values[1:]])
                         self.assertEqual(vendor.metadata_values(metadata, key), new_values)
                 self.assertEqual((directory / 'PKGBUILD').read_text(), before)
+
+    def test_workflow_token_is_limited_to_direct_github_api_requests(self):
+        with patch.dict(os.environ, GH_TOKEN='workflow-token'):
+            for url, expected in (
+                ('https://api.github.com/repos/org/project/releases/latest', 'Bearer workflow-token'),
+                ('https://api.github.com.example.org/', None),
+                ('https://proton.me/releases.json', None),
+                ('http://api.github.com/', None),
+            ):
+                with self.subTest(url=url), patch.object(vendor.urllib.request, 'urlopen',
+                                                         return_value=io.BytesIO(b'{}')) as fetch:
+                    vendor.get_json(url)
+                    request = fetch.call_args.args[0]
+                    self.assertEqual(request.get_header('Authorization'), expected)
+                    self.assertNotIn('Authorization', request.headers)  # headers copied on redirects
 
     def test_download_verifies_vendor_checksum(self):
         asset = {'url': 'https://proton.me/example', 'algorithm': 'sha512', 'digest': HASHES['sha512']}

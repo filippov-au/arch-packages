@@ -154,6 +154,8 @@ def build(repo, output):
                     'cp --remove-destination arch-packages.files.tar.gz arch-packages.files && '
                     'chmod a+r arch-packages.*'], check=True)
     validate(output)
+    # Reused native binaries may outlive the Arch libraries they were built with.
+    subprocess.run(['bash', 'scripts/check-dependencies.sh', str(output / f'{NAME}.db')], cwd=ROOT, check=True)
     print(f'Repository ready: {output}')
 
 

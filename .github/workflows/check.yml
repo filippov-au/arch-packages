@@ -12,13 +12,13 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
       - run: python scripts/audit.py --history
       - run: python -m unittest discover -s tests -v
-      - run: for file in install.sh scripts/*.sh; do bash -n "$file"; done
+      - run: for file in install.sh scripts/*.sh */PKGBUILD proton_mail/*.sh stremio/*.sh; do bash -n "$file" || exit 1; done
   build:
     needs: validate
     runs-on: ubuntu-latest
@@ -27,7 +27,7 @@ jobs:
       matrix:
         package: [proton_pass, proton_mail, proton_drive, stremio, chiaki_ng]
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Build without credentials inside the container

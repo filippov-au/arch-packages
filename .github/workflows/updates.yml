@@ -17,6 +17,18 @@ concurrency:
   group: package-update-checks
   cancel-in-progress: false
 jobs:
+  dependencies:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check published dependencies against current Arch repositories
+        run: |
+          curl -fsSL --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/download/packages/arch-packages.db" -o "$RUNNER_TEMP/arch-packages.db"
+          bash scripts/check-dependencies.sh "$RUNNER_TEMP/arch-packages.db"
   update:
     runs-on: ubuntu-latest
     strategy:
@@ -24,7 +36,7 @@ jobs:
       matrix:
         package: [proton_pass, proton_mail, proton_drive, stremio, chiaki_ng]
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Configure the GitHub bot

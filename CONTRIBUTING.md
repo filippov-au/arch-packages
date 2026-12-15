@@ -33,7 +33,7 @@ Run the lightweight checks with Python 3.11+ and Git:
 ```bash
 python -m unittest discover -s tests -v
 python scripts/audit.py --history
-for file in install.sh scripts/*.sh proton_mail/*.sh; do bash -n "$file"; done
+for file in install.sh scripts/*.sh */PKGBUILD proton_mail/*.sh stremio/*.sh; do bash -n "$file" || exit 1; done
 git diff --check
 ```
 
