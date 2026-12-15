@@ -1,6 +1,7 @@
 """Prepare package updates from vendor feeds without executing recipes."""
 import hashlib
 import json
+import os
 import pathlib
 import re
 import shlex
@@ -18,6 +19,11 @@ def version_key(value):
 
 def get_json(url):
     request = urllib.request.Request(url, headers={'User-Agent': 'arch-packages-update-checker'})
+    # Use the workflow token only on the GitHub API origin, never on redirects
+    # or binary downloads. Shared runners can exhaust the anonymous API quota.
+    token = os.environ.get('GH_TOKEN')
+    if token and url.startswith('https://api.github.com/'):
+        request.add_unredirected_header('Authorization', f'Bearer {token}')
     with urllib.request.urlopen(request, timeout=60) as response:
         return json.load(response)
 

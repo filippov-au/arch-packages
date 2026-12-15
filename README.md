@@ -157,6 +157,17 @@ maintained here.
   before files change. No `PKGBUILD` is executed during the check.
 - Mail's build checks that its Electron dependency matches the application.
 
+The same workflow checks the published package database against current Arch
+repositories. The repository build also checks the assembled database, including
+reused packages. Each check asks pacman to resolve a clean installation in a
+disposable container. It catches missing packages and incompatible shared library
+versions declared in package metadata. It cannot detect undeclared libraries or
+replace runtime testing.
+
+If a library version changes, rebuild the affected package and bump `pkgrel`
+when the upstream version is unchanged. To check a local database, run
+`bash scripts/check-dependencies.sh dist/arch-packages.db`.
+
 Packaging and dependency changes still need review. The workflow uses the
 temporary built-in `GITHUB_TOKEN`, so no personal token or secret is needed, but
 **Allow GitHub Actions to create and approve pull requests** must be enabled in
