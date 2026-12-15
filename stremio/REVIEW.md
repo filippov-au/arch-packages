@@ -27,10 +27,13 @@ from legacy application version 4.4.183. Pacman conflicts prevent overlapping
 Stremio launchers from being installed together. Existing user data is not
 modified by the package.
 
-The source archive includes the streaming server and GPL license; neither is
-downloaded from an unversioned URL during the build. Cargo fetch uses the
-upstream lockfile; compilation uses --frozen. The archive and local launcher
-have SHA-256 pins. GitHub publishes no independent checksum for its generated
+Since 1.3.1 the streaming server is distributed separately. The recipe pins
+the version from the shell's Cargo.toml and the SHA-256 of the versioned
+download from dl.strem.io. Both compilation and tests use the offline-build
+feature to disable the upstream build script's download. If the upstream
+server version changes, review the new URL and checksum before updating
+_serverver. Cargo fetch uses the upstream lockfile and compilation uses
+--frozen. The archive and local launcher have SHA-256 pins. GitHub publishes no independent checksum for its generated
 source archives, so updates hash the official versioned HTTPS download rather
 than claiming independent vendor checksum verification. Binary-package checksum
 verification remains required for the other packages.

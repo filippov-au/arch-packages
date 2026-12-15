@@ -5,12 +5,13 @@
 pkgname=stremio-linux-shell
 pkgver=1.3.1
 pkgrel=1
+_serverver=v4.23.0
 pkgdesc='Stremio streaming application (native GTK4 Linux shell)'
 arch=('x86_64')
 url='https://github.com/Stremio/stremio-linux-shell'
 license=('GPL-3.0-only')
 depends=('glibc' 'gcc-libs' 'gtk4>=4.22' 'libadwaita>=1.9' 'webkitgtk-6.0>=2.52'
-         'libepoxy' 'mpv' 'nodejs' 'hicolor-icon-theme')
+         'glib2' 'wayland' 'libepoxy' 'mpv' 'libmpv.so' 'nodejs' 'hicolor-icon-theme')
 makedepends=('rust' 'gettext' 'pkgconf' 'git')
 optdepends=('xdg-desktop-portal: desktop integration'
             'gst-plugins-good: additional WebKit media codecs'
@@ -19,12 +20,14 @@ provides=('stremio')
 conflicts=('stremio' 'stremio-beta' 'stremio-git' 'linux-stremio-shell')
 options=('!debug')
 source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/refs/tags/v${pkgver}.tar.gz"
+        "stremio-server-${_serverver}.js::https://dl.strem.io/server/${_serverver}/desktop/server.js"
         'stremio.sh'
         '0001-use-gtk-idle-inhibition.patch'
         '0002-avoid-render-thread-stalls.patch'
         '0003-prefer-direct-hardware-decoding.patch')
 sha256sums=('59892d2a1446aa4ab5708be2801b6f938e9880a96e60f5239223b637a8ecf1ab'
-            '6f2f3b8b0b8aedc0a88caf47169e291b2ac8ff9b6ddc49335e3323cc37637c76'
+            '0a69dfdac6e08845bac3c33fe89c25f14c8c299d8f2bb2744576495a60dc43e8'
+            '29814358086fff44acb7624e3856287a9053f4ec325b183ae928d522d94cbfc2'
             '16973da8cd220250b4854083e39e0523cfffe80e4a53f0722d022ef4f89530f5'
             '3d239f7ac0c93750242665d19534a4ce3a642fc159071f4cb06b47f0e4485341'
             '9e50e67cfc833f0b1d63334699feb19c7dea1e133f2a97b9dacce6cc72122262')
@@ -35,9 +38,14 @@ prepare() {
   patch -Np1 -i "${srcdir}/0001-use-gtk-idle-inhibition.patch"
   patch -Np1 -i "${srcdir}/0002-avoid-render-thread-stalls.patch"
   patch -Np1 -i "${srcdir}/0003-prefer-direct-hardware-decoding.patch"
-  # Native installs load translations from /usr, not the source or Flatpak tree.
-  sed -i 's|concat!(env!("CARGO_MANIFEST_DIR"), "/po")|"/usr/share/locale"|;
-          s|/app/share/locale|/usr/share/locale|' src/config.rs
+  # The server has its own release cycle. Fail if a shell update needs a new pin.
+  local server_version
+  server_version=$(sed -n '/^\[package.metadata.server\]$/,/^\[/s/^version = "\([^"]*\)"$/\1/p' Cargo.toml)
+  if [[ $server_version != "$_serverver" ]]; then
+    echo "Review the Stremio server pin and checksum (upstream: $server_version)" >&2
+    return 1
+  fi
+  sed -i 's/^Categories=.*/Categories=AudioVideo;Video;Player;/; s/^Keywords=Stremio;/Keywords=/' data/com.stremio.Stremio.desktop
   sed -i 's|/app/bin/stremio|/usr/bin/stremio|' data/com.stremio.Stremio.service
   export CARGO_HOME="${srcdir}/cargo-home"
   cargo fetch --locked
@@ -46,7 +54,8 @@ prepare() {
 build() {
   cd "${pkgname}-${pkgver}"
   export CARGO_HOME="${srcdir}/cargo-home"
-  cargo build --release --frozen
+  export STREMIO_LOCALEDIR=/usr/share/locale
+  cargo build --release --frozen --features offline-build
   # Upstream spawns msgfmt without waiting; generate translations synchronously.
   local translation language
   for translation in po/*.po; do
@@ -61,19 +70,21 @@ check() {
   cd "${pkgname}-${pkgver}"
   export CARGO_HOME="${srcdir}/cargo-home"
   # Exercise async argument ownership against libmpv without a display/audio device.
-  cargo test --release --frozen mpv_async::tests
+  cargo test --release --frozen --features offline-build mpv_async::tests
+  node --check "${srcdir}/stremio-server-${_serverver}.js"
 }
 
 package() {
   cd "${pkgname}-${pkgver}"
   install -Dm755 target/release/stremio-linux-shell "${pkgdir}/usr/lib/stremio/stremio"
-  install -Dm644 data/server.js "${pkgdir}/usr/lib/stremio/server.js"
+  install -Dm644 "${srcdir}/stremio-server-${_serverver}.js" "${pkgdir}/usr/lib/stremio/server.js"
   install -Dm755 "${srcdir}/stremio.sh" "${pkgdir}/usr/bin/stremio"
   install -Dm644 data/com.stremio.Stremio.desktop -t "${pkgdir}/usr/share/applications/"
   install -Dm644 data/com.stremio.Stremio.service -t "${pkgdir}/usr/share/dbus-1/services/"
   install -Dm644 data/com.stremio.Stremio.gschema.xml -t "${pkgdir}/usr/share/glib-2.0/schemas/"
   install -Dm644 data/com.stremio.Stremio.metainfo.xml -t "${pkgdir}/usr/share/metainfo/"
   install -Dm644 data/icons/com.stremio.Stremio.svg -t "${pkgdir}/usr/share/icons/hicolor/scalable/apps/"
+  install -Dm644 data/stremio.1 -t "${pkgdir}/usr/share/man/man1/"
   install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
   local translation language
   for translation in po/*/LC_MESSAGES/stremio.mo; do
